@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e11d8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Reto Running">
+<title>Mi Reto Running</title>
+<style>
+  :root{
+    --pink:#e11d8f;
+    --pink-soft:#fbe3f2;
+    --ink:#1b1020;
+    --muted:#6b6472;
+    --bg:#fff6fb;
+    --card:#ffffff;
+    --line:#f0d9e8;
+    --ok:#1f9d55;
+    --gold:#f2a900;
+    --shadow:0 6px 20px rgba(225,29,143,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    line-height:1.5;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px}
+
+  /* ---- Header ---- */
+  header{
+    position:sticky;top:0;z-index:10;
+    background:linear-gradient(135deg,#e11d8f 0%,#ff5bb0 100%);
+    color:#fff;
+    padding:calc(env(safe-area-inset-top) + 14px) 0 18px;
+    box-shadow:0 4px 16px rgba(225,29,143,.25);
+    border-radius:0 0 22px 22px;
+  }
+  .htop{display:flex;align-items:center;gap:14px}
+  .ring{flex:0 0 auto}
+  .htext h1{margin:0;font-size:18px;font-weight:800;letter-spacing:.3px}
+  .htext .lvl{margin-top:2px;font-size:13px;opacity:.95;font-weight:600}
+  .xpbar{margin-top:12px;background:rgba(255,255,255,.3);height:10px;border-radius:99px;overflow:hidden}
+  .xpfill{height:100%;background:#fff;border-radius:99px;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .xpmeta{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;opacity:.95;font-weight:600}
+
+  /* ---- Milestones ---- */
+  section.block{margin-top:20px}
+  h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 10px;font-weight:700}
+  .miles{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .miles::-webkit-scrollbar{display:none}
+  .mile{
+    flex:0 0 120px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:12px;text-align:center;box-shadow:var(--shadow);opacity:.55;transition:.3s;
+  }
+  .mile.on{opacity:1;border-color:var(--pink);background:linear-gradient(180deg,#fff, #fff6fb)}
+  .mile .ic{font-size:26px;line-height:1}
+  .mile .mt{font-size:12px;font-weight:800;margin-top:6px}
+  .mile .md{font-size:11px;color:var(--muted);margin-top:2px}
+  .mile.on .md{color:var(--ok);font-weight:700}
+
+  /* ---- Weeks ---- */
+  .week{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+  .whead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;user-select:none}
+  .whead .wl{font-weight:800;font-size:15px}
+  .whead .wd{font-size:12px;color:var(--muted);font-weight:600}
+  .wprog{display:flex;align-items:center;gap:8px}
+  .wpill{font-size:11px;font-weight:800;color:var(--pink);background:var(--pink-soft);padding:3px 9px;border-radius:99px}
+  .chev{transition:.3s;color:var(--muted);font-size:13px}
+  .week.open .chev{transform:rotate(90deg)}
+  .wbody{display:none;padding:0 12px 12px}
+  .week.open .wbody{display:block}
+  .goal{font-size:12.5px;color:var(--muted);padding:0 4px 10px}
+
+  .sess{
+    display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);
+    border-radius:14px;margin-bottom:8px;background:#fff;cursor:pointer;transition:.2s;text-align:left;width:100%;
+    font:inherit;color:inherit;
+  }
+  .sess:active{transform:scale(.99)}
+  .sess.done{background:#f2fbf5;border-color:#bfe8cd}
+  .box{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2px solid var(--pink);
+    display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.2s;background:#fff;
+  }
+  .sess.done .box{background:var(--ok);border-color:var(--ok)}
+  .box svg{width:15px;height:15px;opacity:0;transition:.2s}
+  .sess.done .box svg{opacity:1}
+  .sinfo{flex:1;min-width:0}
+  .sinfo .sd{font-weight:800;font-size:14px}
+  .sess.done .sinfo .sd{color:var(--ok)}
+  .sinfo .sx{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .xpbadge{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--pink);background:var(--pink-soft);padding:3px 7px;border-radius:8px;margin-top:2px}
+  .sess.done .xpbadge{color:var(--ok);background:#dff3e6}
+
+  /* ---- Tips / reset ---- */
+  .tips{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);font-size:13px}
+  .tips b{color:var(--pink)}
+  .tips ul{margin:8px 0 0;padding-left:18px}
+  .tips li{margin:4px 0}
+  .reset{display:block;width:100%;margin:18px 0 28px;padding:12px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:12px;font-weight:700;font-size:13px;cursor:pointer}
+  .reset:active{background:#fdeef6}
+
+  /* ---- Toast / confetti ---- */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:50;transition:transform .45s cubic-bezier(.2,.8,.2,1);text-align:center;max-width:88%}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast small{display:block;font-weight:600;opacity:.85;font-size:12px;margin-top:2px}
+  .confetti{position:fixed;width:10px;height:14px;z-index:40;pointer-events:none;top:-20px;will-change:transform}
+  .footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="htop">
+      <svg class="ring" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
+        <circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="7"/>
+        <circle id="ringFill" cx="31" cy="31" r="26" fill="none" stroke="#fff" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"
+          transform="rotate(-90 31 31)" style="transition:stroke-dashoffset .6s ease"/>
+        <text id="ringPct" x="31" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">0%</text>
+      </svg>
+      <div class="htext">
+        <h1>Mi Reto Running</h1>
+        <div class="lvl">Nivel <span id="lvlNum">1</span> · <span id="lvlName">Arranque</span></div>
+      </div>
+    </div>
+    <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+    <div class="xpmeta"><span id="xpNow">0 XP</span><span id="xpNext">siguiente nivel: 300 XP</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="block">
+    <h2 class="sec">Logros</h2>
+    <div class="miles" id="miles"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Tu plan · 3 días por semana</h2>
+    <div id="weeks"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Recordatorios</h2>
+    <div class="tips">
+      <b>Ritmo:</b> debes poder hablar mientras trotas. Si no, baja la velocidad.
+      <ul>
+        <li>Siempre 5 min caminando al empezar y al terminar.</li>
+        <li>Descansa el día entre carreras. El cuerpo mejora descansando.</li>
+        <li>Molestia muscular = normal. Dolor agudo = para unos días.</li>
+        <li>Frío de Utah: ropa por capas, cuida orejas y manos, ojo con el hielo.</li>
+        <li>Si una semana cuesta, repítela antes de avanzar. Sin prisa.</li>
+      </ul>
+    </div>
+    <button class="reset" id="resetBtn">Reiniciar mi progreso</button>
+  </section>
+
+  <div class="footer">Tu progreso se guarda en este teléfono.</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Datos del plan ----------
+  var XP_PER = 100;
+  var weeks = [
+    { n:1, label:"Semana 1 — Empezar", dates:"16–22 nov",
+      goal:"Acostumbrar el cuerpo. Correr poquito, caminar bastante. Es a propósito.",
+      work:"5 min caminata · 8× (1 min trote / 1:30 caminata) · 5 min enfriamiento" },
+    { n:2, label:"Semana 2 — Construir", dates:"23–29 nov",
+      goal:"Trotar un poco más seguido. Subes el trote, bajas la caminata.",
+      work:"5 min caminata · 6× (1:30 trote / 2 min caminata) · 5 min enfriamiento" },
+    { n:3, label:"Semana 3 — Trotes largos", dates:"30 nov–6 dic",
+      goal:"Mantener el trote varios minutos. Aquí empiezas a verlo.",
+      work:"5 min caminata · 2× [1:30 trote · 1:30 camina · 3 min trote · 3 min camina] · 5 min enfriamiento" },
+    { n:4, label:"Semana 4 — Ya eres corredora", dates:"7–13 dic",
+      goal:"Tramos largos con poca caminata. De cero a 5 min seguidos varias veces.",
+      work:"5 min caminata · 3 trote · 1:30 camina · 5 trote · 2:30 camina · 3 trote · 1:30 camina · 5 trote · 5 min enfriamiento" }
+  ];
+
+  var levels = [
+    { num:1, name:"Arranque",     min:0 },
+    { num:2, name:"En marcha",    min:300 },
+    { num:3, name:"Con ritmo",    min:600 },
+    { num:4, name:"Se nota",      min:900 },
+    { num:5, name:"Corredora",    min:1200 }
+  ];
+
+  var milestones = [
+    { week:1, ic:"💪", mt:"Lo sientes",       md:"Semana 1" },
+    { week:2, ic:"🔥", mt:"Tomando ritmo",    md:"Semana 2" },
+    { week:3, ic:"👀", mt:"Ya se nota",       md:"Semana 3" },
+    { week:4, ic:"🏅", mt:"Corredora",        md:"Semana 4" }
+  ];
+
+  var TOTAL = weeks.length * 3; // 12 sesiones
+  var KEY = "miRetoRunning.v1";
+
+  // ---------- Estado ----------
+  var done = {};
+  function load(){
+    try{ var raw = localStorage.getItem(KEY); if(raw) done = JSON.parse(raw)||{}; }catch(e){ done = {}; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(done)); }catch(e){}
+  }
+
+  function countDone(){ var c=0; for(var k in done){ if(done[k]) c++; } return c; }
+  function weekDone(n){ return done["w"+n+"d1"] && done["w"+n+"d2"] && done["w"+n+"d3"]; }
+  function xp(){ return countDone()*XP_PER; }
+  function levelFor(x){ var L=levels[0]; for(var i=0;i<levels.length;i++){ if(x>=levels[i].min) L=levels[i]; } return L; }
+
+  // ---------- Render ----------
+  var weeksEl = document.getElementById("weeks");
+  var milesEl = document.getElementById("miles");
+
+  function buildWeeks(){
+    weeksEl.innerHTML = "";
+    weeks.forEach(function(w){
+      var div = document.createElement("div");
+      div.className = "week";
+      div.setAttribute("data-w", w.n);
+      var completed = [1,2,3].filter(function(d){return done["w"+w.n+"d"+d];}).length;
+
+      var head = document.createElement("div");
+      head.className = "whead";
+      head.innerHTML =
+        '<div><div class="wl">'+w.label+'</div><div class="wd">'+w.dates+'</div></div>'+
+        '<div class="wprog"><span class="wpill">'+completed+'/3</span><span class="chev">▶</span></div>';
+      head.addEventListener("click", function(){ div.classList.toggle("open"); });
+
+      var body = document.createElement("div");
+      body.className = "wbody";
+      var goal = document.createElement("div");
+      goal.className = "goal";
+      goal.textContent = w.goal;
+      body.appendChild(goal);
+
+      for(var d=1; d<=3; d++){
+        (function(d){
+          var id = "w"+w.n+"d"+d;
+          var btn = document.createElement("button");
+          btn.className = "sess" + (done[id] ? " done":"");
+          btn.setAttribute("aria-pressed", done[id] ? "true":"false");
+          btn.innerHTML =
+            '<span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
+            '<span class="sinfo"><span class="sd">Día '+d+'</span><span class="sx">'+w.work+'</span></span>'+
+            '<span class="xpbadge">+'+XP_PER+'</span>';
+          btn.addEventListener("click", function(e){ e.stopPropagation(); toggle(id, btn); });
+          body.appendChild(btn);
+        })(d);
+      }
+
+      div.appendChild(head);
+      div.appendChild(body);
+      weeksEl.appendChild(div);
+    });
+    // abrir la primera semana no completada
+    var openW = 1;
+    for(var i=1;i<=weeks.length;i++){ if(!weekDone(i)){ openW=i; break; } openW=i; }
+    var target = weeksEl.querySelector('.week[data-w="'+openW+'"]');
+    if(target) target.classList.add("open");
+  }
+
+  function buildMiles(){
+    milesEl.innerHTML = "";
+    milestones.forEach(function(m){
+      var on = weekDone(m.week);
+      var el = document.createElement("div");
+      el.className = "mile" + (on ? " on":"");
+      el.innerHTML = '<div class="ic">'+(on?m.ic:"🔒")+'</div><div class="mt">'+m.mt+'</div><div class="md">'+(on?"¡Logrado!":m.md)+'</div>';
+      milesEl.appendChild(el);
+    });
+  }
+
+  function updateHeader(){
+    var x = xp();
+    var done_ = countDone();
+    var L = levelFor(x);
+    document.getElementById("lvlNum").textContent = L.num;
+    document.getElementById("lvlName").textContent = L.name;
+
+    // barra XP dentro del nivel actual
+    var next = null;
+    for(var i=0;i<levels.length;i++){ if(levels[i].min > x){ next = levels[i]; break; } }
+    var base = L.min;
+    var ceil = next ? next.min : L.min;
+    var pctLvl = next ? ((x - base) / (ceil - base)) * 100 : 100;
+    document.getElementById("xpFill").style.width = pctLvl + "%";
+    document.getElementById("xpNow").textContent = x + " XP";
+    document.getElementById("xpNext").textContent = next ? ("siguiente nivel: " + next.min + " XP") : "¡Nivel máximo!";
+
+    // anillo progreso total
+    var pctTotal = Math.round((done_/TOTAL)*100);
+    var circ = 163.4;
+    document.getElementById("ringFill").style.strokeDashoffset = circ - (circ*pctTotal/100);
+    document.getElementById("ringPct").textContent = pctTotal + "%";
+
+    // actualizar pill de cada semana
+    weeks.forEach(function(w){
+      var c = [1,2,3].filter(function(d){return done["w"+w.n+"d"+d];}).length;
+      var pill = weeksEl.querySelector('.week[data-w="'+w.n+'"] .wpill');
+      if(pill) pill.textContent = c + "/3";
+    });
+  }
+
+  function toggle(id, btn){
+    var wasLevel = levelFor(xp()).num;
+    done[id] = !done[id];
+    save();
+    btn.classList.toggle("done", !!done[id]);
+    btn.setAttribute("aria-pressed", done[id] ? "true":"false");
+
+    buildMiles();
+    updateHeader();
+
+    if(done[id]){
+      var nowLevel = levelFor(xp()).num;
+      if(nowLevel > wasLevel){
+        var L = levelFor(xp());
+        celebrate();
+        toast("¡Subiste al Nivel " + L.num + "!", L.name);
+      } else if(countDone() === TOTAL){
+        celebrate();
+        toast("¡Reto completado! 🎉", "Ya eres corredora");
+      } else if(weekDoneJust(id)){
+        toast("¡Semana completa! 👏", "Un logro desbloqueado");
+      }
+    }
+  }
+
+  function weekDoneJust(id){
+    var n = id.charAt(1);
+    return weekDone(n);
+  }
+
+  // ---------- Toast + confetti ----------
+  var toastEl = document.getElementById("toast");
+  var toastTimer;
+  function toast(msg, sub){
+    toastEl.innerHTML = msg + (sub ? '<small>'+sub+'</small>' : '');
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+  function celebrate(){
+    var colors = ["#e11d8f","#ff5bb0","#f2a900","#1f9d55","#8a4bff"];
+    for(var i=0;i<70;i++){
+      (function(){
+        var c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*100 + "vw";
+        c.style.background = colors[(Math.random()*colors.length)|0];
+        c.style.borderRadius = Math.random()>.5 ? "2px" : "50%";
+        document.body.appendChild(c);
+        var dur = 1800 + Math.random()*1400;
+        var x = (Math.random()*2-1)*120;
+        var rot = (Math.random()*720-360);
+        c.animate([
+          {transform:"translate(0,0) rotate(0deg)", opacity:1},
+          {transform:"translate("+x+"px,"+ (window.innerHeight+60) +"px) rotate("+rot+"deg)", opacity:1}
+        ], {duration:dur, easing:"cubic-bezier(.2,.6,.4,1)"});
+        setTimeout(function(){ c.remove(); }, dur);
+      })();
+    }
+  }
+
+  // ---------- Reset ----------
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(confirm("¿Borrar todo tu progreso y empezar de cero?")){
+      done = {}; save();
+      buildWeeks(); buildMiles(); updateHeader();
+      toast("Progreso reiniciado", "A darle de nuevo 💪");
+    }
+  });
+
+  // ---------- Init ----------
+  load();
+  buildWeeks();
+  buildMiles();
+  updateHeader();
+})();
+</script>
+</body>
+</html>
