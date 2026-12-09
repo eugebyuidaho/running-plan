@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Reto Running">
+<meta name="theme-color" content="#E6177F">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mi Reto Running</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF5FA; --surface:#FFFFFF; --ink:#2A1622; --muted:#8E7A86; --line:#F6DCEB;
+  --pink:#E6177F; --pink2:#F72FA0; --pink-deep:#D6117A; --pink-soft:#FDE4F2;
+  --gold:#E8A317; --gold-soft:#FDF0D8; --good:#2BB673;
+  --radius-lg:22px; --radius:16px; --radius-sm:12px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1016; --surface:#251820; --ink:#F6EBF2; --muted:#B49CAA; --line:#3C2A34;
+    --pink:#FF69B8; --pink-soft:#3A1F30; --gold:#F0BE5E; --gold-soft:#3A2D16;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+.num{font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(135deg,var(--pink2) 0%,var(--pink-deep) 100%);color:#fff;border-radius:26px;padding:20px;box-shadow:0 10px 26px rgba(214,17,122,.22)}
+.hero .top{display:flex;align-items:center;gap:16px}
+.ring{flex:0 0 76px;width:76px;height:76px;position:relative}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.hero h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero .lvl{font-size:16px;opacity:.9;margin-top:3px}
+.xpbar{margin-top:16px;height:9px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.xpbar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .5s ease}
+.xprow{display:flex;justify-content:space-between;font-size:13px;margin-top:7px;opacity:.95}
+
+/* ---------- today ---------- */
+.today{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;margin-top:14px}
+.today .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);font-weight:700}
+.today h2{margin:6px 0 2px;font-size:17px;font-weight:700}
+.today p{margin:0;color:var(--muted);font-size:14px}
+.today .act{display:flex;align-items:center;gap:12px;margin-top:14px}
+.tbtn{flex:1;background:var(--pink);color:#fff;border:0;border-radius:var(--radius);padding:13px;font-weight:700;font-size:15px}
+.tbtn.ok{background:var(--good)}
+
+/* ---------- section label ---------- */
+.plabel{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:26px 4px 12px}
+
+/* ---------- week cards ---------- */
+.week{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px}
+.week.now{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-soft)}
+.whead{display:flex;align-items:flex-start;gap:10px;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit}
+.whead .wt{flex:1;min-width:0}
+.whead b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.whead span{font-size:13.5px;color:var(--muted)}
+.cnt{flex:0 0 auto;background:var(--pink-soft);color:var(--pink);font-weight:700;font-size:13px;padding:4px 11px;border-radius:12px}
+.cnt.full{background:var(--good);color:#fff}
+.arrow{flex:0 0 auto;color:var(--muted);font-size:12px;transition:transform .2s;margin-top:4px}
+.week.open .arrow{transform:rotate(90deg)}
+.wbody{display:none;margin-top:12px}
+.week.open .wbody{display:block}
+.wdesc{margin:0 0 12px;font-size:14px;color:var(--muted)}
+
+/* ---------- day rows ---------- */
+.day{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:9px;background:var(--surface)}
+.day.done{background:var(--pink-soft);border-color:transparent}
+.day.today{border-color:var(--pink);border-width:2px;padding:11px}
+.day.meta{border-color:var(--gold);background:var(--gold-soft)}
+.chk{flex:0 0 30px;height:30px;border-radius:9px;border:2.5px solid var(--pink);background:transparent;display:grid;place-items:center;color:#fff;font-size:16px;padding:0;line-height:1}
+.day.done .chk{background:var(--pink);border-color:var(--pink)}
+.day.meta .chk{border-color:var(--gold)}
+.day.meta.done .chk{background:var(--gold)}
+.dinfo{flex:1;min-width:0}
+.dtop{font-size:13px;color:var(--muted);margin-bottom:2px}
+.dtop b{color:var(--ink);font-weight:700;font-size:14.5px}
+.ddesc{font-size:14px}
+.xp{flex:0 0 auto;background:var(--pink-soft);color:var(--pink);font-weight:700;font-size:12.5px;padding:4px 9px;border-radius:10px}
+.day.done .xp{background:var(--pink);color:#fff}
+.rest{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13.5px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
+
+/* ---------- misc ---------- */
+.foot{margin:22px 4px 0;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
+.reset{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12.5px;padding:6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cel{position:fixed;inset:0;background:rgba(40,8,28,.62);display:none;align-items:center;justify-content:center;z-index:40;padding:24px}
+.cel.show{display:flex}
+.cel .box{background:var(--surface);border-radius:26px;padding:30px 24px;text-align:center;max-width:330px;width:100%;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.cel .medal{width:88px;height:88px;border-radius:50%;margin:0 auto 14px;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;box-shadow:0 0 0 8px var(--pink-soft)}
+.cel h3{margin:0 0 6px;font-size:23px;font-weight:800}
+.cel p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+.cel button{width:100%;background:var(--pink);color:#fff;border:0;border-radius:var(--radius);padding:13px;font-weight:700;font-size:15px}
+@keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="top">
+      <div class="ring">
+        <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+          <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/>
+          <circle id="ringfill" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/>
+        </svg>
+        <span class="num" id="pct">0%</span>
+      </div>
+      <div>
+        <h1>Mi Reto Running</h1>
+        <div class="lvl" id="lvl">Nivel 1 · Arranque</div>
+      </div>
+    </div>
+    <div class="xpbar"><i id="xpfill" style="width:0%"></i></div>
+    <div class="xprow"><span class="num" id="xpnow">0 XP</span><span class="num" id="xpnext">siguiente nivel: 300 XP</span></div>
+  </div>
+
+  <div class="today" id="todaycard"></div>
+
+  <div class="plabel">Tu plan · 6 días por semana</div>
+  <div id="weeks"></div>
+
+  <p class="foot">
+    9 dic 2026 → 23 may 2027 · <span id="totaldays"></span> sesiones<br>
+    Guardado en este dispositivo · <button class="reset" id="reset">Reiniciar progreso</button>
+  </p>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="cel" id="cel" role="dialog" aria-modal="true" aria-labelledby="celt">
+  <div class="box">
+    <div class="medal" id="celm">★</div>
+    <h3 id="celt">¡Subiste de nivel!</h3>
+    <p id="celp"></p>
+    <button id="celc">Seguir</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const START="2026-12-09", END="2027-05-23";
+const PER_WEEK=6, XP_DAY=100, XP_LEVEL=300, LKEY="mi-reto-running-v1";
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseD=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const todayISO=()=>iso(new Date());
+const fShort=d=>d.toLocaleDateString("es",{day:"numeric",month:"short"});
+const fDay=d=>d.toLocaleDateString("es",{weekday:"short",day:"numeric",month:"short"});
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- storage ---------- */
+let done={};
+try{const r=localStorage.getItem(LKEY);if(r)done=JSON.parse(r)||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(LKEY,JSON.stringify(done))}catch(e){}}
+
+/* ---------- plan content ---------- */
+const NAMES=["Empezar","Construir","Afianzar","Soltar","Trotar","Enlazar","Continuo","Avanzar",
+"Consolidar","Resistir","Sumar","Fondo","Firmeza","Empuje","Aguante","Ritmo","Velocidad",
+"Fuerza","Largo","Potencia","Cima","Afinar","Descargar","¡Meta!"];
+
+function phaseOf(w,total){
+  if(w<=4)return "Arranque";
+  if(w<=9)return "Construir";
+  if(w<=15)return "Resistencia";
+  if(w<=total-3)return "Ritmo";
+  return w===total?"¡Meta!":"Afinar";
+}
+function descOf(w,total){
+  const p=phaseOf(w,total);
+  if(w===1)return "Acostumbrar el cuerpo. Correr poquito, caminar bastante. Es a propósito.";
+  if(p==="Arranque")return "Seguimos alternando trote y caminata. La constancia pesa más que la velocidad.";
+  if(p==="Construir")return "Los tramos de trote se alargan y las caminatas se acortan. Ya se siente el avance.";
+  if(p==="Resistencia")return "Carreras continuas. El largo del fin de semana empieza a crecer de verdad.";
+  if(p==="Ritmo")return "Trabajo de calidad: tempo, cuestas y un largo cada vez más serio.";
+  if(p==="Afinar")return "Bajamos volumen para llegar descansada y con las piernas frescas.";
+  return "Semana de la meta. Poco volumen, mucha cabeza. Llegaste hasta aquí.";
+}
+
+function sessionsFor(w,total){
+  let d=[];
+  if(w<=4){ // Arranque
+    const i=w;
+    d=[
+      ["Intervalos",`5 min caminata · ${5+i}× (1 min trote / 1:30 caminata) · 5 min enfriamiento`],
+      ["Fácil",`${20+i*2} min de caminata rápida`],
+      ["Intervalos",`5 min caminata · ${5+i}× (1 min trote / 1:30 caminata) · 5 min enfriamiento`],
+      ["Recuperación","15–20 min caminata suave + estiramientos"],
+      ["Cuestas suaves","5 min calentamiento · 6× (cuesta suave 40 s / bajar caminando) · 5 min"],
+      ["Largo",`${28+i*4} min alternando caminata y trote`]
+    ];
+  }else if(w<=9){ // Construir
+    const j=w-4;
+    d=[
+      ["Intervalos",`5 min calentamiento · ${3+j}× (3 min trote / 1 min caminata) · 5 min`],
+      ["Continuo fácil",`${8+j*2} min de trote continuo suave`],
+      ["Intervalos",`5 min calentamiento · ${4+j}× (2 min trote / 1 min caminata) · 5 min`],
+      ["Recuperación","20 min muy suave (trote o caminata)"],
+      ["Tempo suave",`10 min calentamiento · ${8+j*2} min a paso cómodo firme · 5 min`],
+      ["Largo",`${25+j*5} min, más trote que caminata`]
+    ];
+  }else if(w<=15){ // Resistencia
+    const k=w-9;
+    d=[
+      ["Intervalos",`10 min calentamiento · ${3+k}× (4 min fuerte / 2 min suave) · 5 min`],
+      ["Fácil",`${22+k*2} min continuo suave`],
+      ["Tempo",`10 min calentamiento · ${10+k*2} min a ritmo firme · 5 min`],
+      ["Recuperación","20–25 min muy suave"],
+      ["Cuestas",`10 min calentamiento · ${5+k}× cuestas de 60 s (bajas trotando) · 5 min`],
+      ["Largo",`${38+k*6} min continuo cómodo`]
+    ];
+  }else if(w<=total-3){ // Ritmo
+    const m=w-15, c=Math.min(m,4);
+    d=[
+      ["Intervalos",`10 min calentamiento · ${4+c}× (800 m fuerte / 2 min suave) · 5 min`],
+      ["Fácil",`${30+m*2} min continuo suave`],
+      ["Tempo",`10 min calentamiento · ${18+m*2} min a ritmo de carrera · 10 min`],
+      ["Recuperación","25–30 min muy suave"],
+      ["Fuerza",`${6+c}× cuestas largas de 90 s + 10 min de core`],
+      ["Largo",`${55+m*8} min continuo`]
+    ];
+  }else if(w===total-2){ // Afinar 1
+    d=[
+      ["Intervalos","10 min calentamiento · 5× (3 min fuerte / 2 min suave) · 10 min"],
+      ["Fácil","35 min continuo suave"],
+      ["Tempo","10 min calentamiento · 20 min a ritmo de carrera · 10 min"],
+      ["Recuperación","25 min muy suave"],
+      ["Fuerza","5× cuestas de 60 s + 10 min de core"],
+      ["Largo","75 min continuo cómodo"]
+    ];
+  }else if(w===total-1){ // Afinar 2
+    d=[
+      ["Intervalos","10 min calentamiento · 4× (2 min a ritmo / 2 min suave) · 10 min"],
+      ["Fácil","30 min continuo suave"],
+      ["Tempo","10 min calentamiento · 12 min a ritmo de carrera · 10 min"],
+      ["Recuperación","20 min muy suave"],
+      ["Soltura","20 min suave + 4 rectas de 20 s"],
+      ["Largo","45 min continuo cómodo"]
+    ];
+  }else{ // semana de la meta
+    d=[
+      ["Fácil","25 min continuo suave"],
+      ["Activación","10 min calentamiento · 4× (1 min a ritmo / 2 min suave) · 10 min"],
+      ["Fácil","20 min muy suave"],
+      ["Soltura","15 min suelto + 4 rectas de 20 s"],
+      ["META","¡Día de la meta! Calienta 10 min, sal a tu ritmo y disfrútala. 🎉"],
+      ["Fácil","Trote de celebración, 20 min muy suave"]
+    ];
+  }
+  return d.map(x=>({tipo:x[0],desc:x[1]}));
+}
+
+/* ---------- build plan ---------- */
+function buildPlan(){
+  const s=parseD(START), e=parseD(END), weeks=[];
+  let cur=s, n=0;
+  while(cur<=e){
+    n++;
+    const bStart=cur;
+    let bEnd=addD(cur,6); if(bEnd>e)bEnd=e;
+    const avail=Math.round((bEnd-bStart)/864e5)+1;
+    weeks.push({n:n,start:bStart,end:bEnd,avail:avail,train:Math.min(PER_WEEK,avail)});
+    cur=addD(cur,7);
+  }
+  const total=weeks.length;
+  weeks.forEach(w=>{
+    w.name=NAMES[w.n-1]||phaseOf(w.n,total);
+    w.phase=phaseOf(w.n,total);
+    w.desc=descOf(w.n,total);
+    let ss=sessionsFor(w.n,total).slice(0,w.train);
+    // en la última semana, la meta debe caer en el último día
+    if(w.n===total){
+      const metaIdx=ss.findIndex(x=>x.tipo==="META");
+      const meta=metaIdx>=0?ss.splice(metaIdx,1)[0]:{tipo:"META",desc:"¡Día de la meta! 🎉"};
+      ss=ss.slice(0,w.train-1); ss.push(meta);
+    }
+    w.days=ss.map((x,i)=>({...x,date:iso(addD(w.start,i)),i:i+1}));
+    w.rest=w.avail===7?iso(addD(w.start,6)):null;
+  });
+  return weeks;
+}
+const PLAN=buildPlan();
+const TOTAL_W=PLAN.length;
+const ALL=[].concat.apply([],PLAN.map(w=>w.days));
+const TOTAL=ALL.length;
+const KEYS={}; ALL.forEach(d=>KEYS[d.date]=true);
+
+/* ---------- state ---------- */
+function cleanup(){let ch=false;Object.keys(done).forEach(k=>{if(!KEYS[k]){delete done[k];ch=true}});if(ch)save()}
+cleanup();
+const doneCount=()=>Object.keys(done).length;
+const xp=()=>doneCount()*XP_DAY;
+const level=()=>Math.floor(xp()/XP_LEVEL)+1;
+function currentWeek(){
+  const t=todayISO();
+  for(const w of PLAN){if(t>=iso(w.start)&&t<=iso(w.end))return w}
+  if(t<iso(PLAN[0].start))return PLAN[0];
+  return PLAN[TOTAL_W-1];
+}
+function weekDone(w){return w.days.filter(d=>done[d.date]).length}
+
+/* ---------- render ---------- */
+function renderHero(){
+  const c=doneCount(), p=TOTAL?c/TOTAL*100:0, x=xp(), lv=level();
+  $("pct").textContent=Math.round(p)+"%";
+  $("ringfill").style.strokeDashoffset=String(201-201*p/100);
+  $("lvl").textContent="Nivel "+lv+" · "+currentWeek().phase;
+  const inLv=x%XP_LEVEL;
+  $("xpfill").style.width=(inLv/XP_LEVEL*100)+"%";
+  $("xpnow").textContent=x.toLocaleString("es")+" XP";
+  $("xpnext").textContent="siguiente nivel: "+(lv*XP_LEVEL).toLocaleString("es")+" XP";
+}
+function renderToday(){
+  const t=todayISO(), d=ALL.find(x=>x.date===t), el=$("todaycard");
+  if(!d){
+    const next=ALL.find(x=>x.date>t);
+    el.innerHTML='<div class="lab">Hoy</div><h2>Día de descanso</h2><p>'+
+      (next?"Siguiente sesión: "+cap1(fDay(parseD(next.date)))+" · "+next.tipo:"Plan terminado. ¡Enorme! 🎉")+"</p>";
+    return;
+  }
+  const ok=!!done[d.date];
+  el.innerHTML='<div class="lab">Hoy · '+cap1(fDay(parseD(d.date)))+'</div>'+
+    "<h2>"+esc(d.tipo)+"</h2><p>"+esc(d.desc)+"</p>"+
+    '<div class="act"><button class="tbtn'+(ok?" ok":"")+'" data-t="'+d.date+'">'+
+    (ok?"✓ Hecho · +100 XP":"Marcar como hecha · +100 XP")+"</button></div>";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderWeeks(){
+  const t=todayISO(), cw=currentWeek();
+  $("weeks").innerHTML=PLAN.map(w=>{
+    const dn=weekDone(w), isNow=w.n===cw.n, open=isNow;
+    const days=w.days.map(d=>{
+      const ok=!!done[d.date], isT=d.date===t, meta=d.tipo==="META";
+      return '<div class="day'+(ok?" done":"")+(isT?" today":"")+(meta?" meta":"")+'">'+
+        '<button class="chk" data-d="'+d.date+'" aria-label="Marcar día '+d.i+'">'+(ok?"✓":"")+"</button>"+
+        '<div class="dinfo"><div class="dtop"><b>Día '+d.i+"</b> · "+esc(d.tipo)+" · "+fShort(parseD(d.date))+
+        '</div><div class="ddesc">'+esc(d.desc)+"</div></div>"+
+        '<span class="xp">+'+XP_DAY+"</span></div>";
+    }).join("");
+    const rest=w.rest?'<div class="rest">💤 Descanso · '+cap1(fDay(parseD(w.rest)))+"</div>":"";
+    return '<div class="week'+(isNow?" now":"")+(open?" open":"")+'" data-w="'+w.n+'">'+
+      '<button class="whead" data-h="'+w.n+'" aria-expanded="'+open+'">'+
+      '<div class="wt"><b>Semana '+w.n+" — "+esc(w.name)+"</b><span>"+
+      fShort(w.start)+" – "+fShort(w.end)+"</span></div>"+
+      '<span class="cnt'+(dn===w.train?" full":"")+'">'+dn+"/"+w.train+"</span>"+
+      '<span class="arrow">▶</span></button>'+
+      '<div class="wbody"><p class="wdesc">'+esc(w.desc)+"</p>"+days+rest+"</div></div>";
+  }).join("");
+}
+function renderAll(){renderHero();renderToday();renderWeeks();$("totaldays").textContent=TOTAL}
+
+/* ---------- actions ---------- */
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2000)}
+function celebrate(lv,meta){
+  $("celm").textContent=meta?"🏁":String(lv);
+  $("celt").textContent=meta?"¡Meta cumplida!":"¡Nivel "+lv+"!";
+  $("celp").textContent=meta
+    ?"Terminaste tu reto del 9 de diciembre al 23 de mayo. Disfrútalo, te lo ganaste."
+    :"Llevas "+doneCount()+" de "+TOTAL+" sesiones. Sigue así.";
+  $("cel").classList.add("show");$("celc").focus();
+}
+function toggle(date){
+  const before=level(), d=ALL.find(x=>x.date===date);
+  if(done[date]){delete done[date]}else{done[date]=1}
+  save();
+  const openIds=[...document.querySelectorAll(".week.open")].map(e=>e.dataset.w);
+  renderAll();
+  openIds.forEach(id=>{const e=document.querySelector('.week[data-w="'+id+'"]');if(e)e.classList.add("open")});
+  if(done[date]){
+    if(d&&d.tipo==="META")celebrate(level(),true);
+    else if(level()>before)celebrate(level(),false);
+    else toast("+100 XP");
+  }
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-d]"); if(c){toggle(c.dataset.d);return}
+  const t=e.target.closest("[data-t]"); if(t){toggle(t.dataset.t);return}
+  const h=e.target.closest("[data-h]");
+  if(h){const w=h.closest(".week");const o=w.classList.toggle("open");h.setAttribute("aria-expanded",o);return}
+});
+$("celc").onclick=()=>$("cel").classList.remove("show");
+$("reset").onclick=()=>{
+  if(confirm("¿Borrar todo tu progreso del reto? No se puede deshacer."))
+    {done={};save();renderAll();toast("Progreso reiniciado")}
+};
+
+renderAll();
+const cw=document.querySelector(".week.now");
+if(cw&&doneCount()>0)cw.scrollIntoView({block:"center"});
+})();
+</script>
+</body>
+</html>

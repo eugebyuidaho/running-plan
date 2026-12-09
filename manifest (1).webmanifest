@@ -1,0 +1,16 @@
+{
+  "name": "Mi Reto Running",
+  "short_name": "Reto Running",
+  "description": "Plan de running de 6 días por semana, del 9 dic 2026 al 23 may 2027",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF5FA",
+  "theme_color": "#E6177F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
